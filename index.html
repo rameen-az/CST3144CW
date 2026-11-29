@@ -11,47 +11,61 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
 </head>
 <body>
+    <!-- the container which vue instance will contol and update the content-->
     <div id="app">
         <header>
-            <button class="menu-button" aria-label="Menu">
+            <button class="menu-button">
                 <span class="fa-solid fa-bars"></span>
             </button>
-
+            <!-- it displays the sitename using text binding for vue instance site name -->
             <h1 v-text="sitename"></h1>
 
             <button class="cart-button" v-on:click="showCheckout">
                 <span class="fa-solid fa-cart-shopping"></span>
+                <!-- moustache syntax for dyanmic text binding for cart item count -->
                 <span class="cart-count">{{cartItemCount}}</span>
             </button>
         </header>
 
         <main>
-
+        <!-- condition based, shows the product section depending on the showProduct value -->
+        <!-- Its useful for easily switching between the lessons and cart page -->
         <div v-if="showProduct"> 
-            <div class="sorting">
-                <label for="sort">
-                    <span class="fa-solid fa-arrow-down-wide-short"></span>
-                    Sort Lessons:
-                </label>
+            <div class="lesson_toolbar">
 
-                <select id="sort" v-model="sortBy">
-                    <option value="priceLow">Price: Low to High</option>
-                    <option value="priceHigh">Price: High to Low</option>
-                    <option value="name">Name: A to Z</option>
-                    <option value="rating">Rating: Highest First</option>
-                    <option value="availability">Available Seats: Most First</option>
-                </select>
+                <div class="search_bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search for available lessons..">
+                </div>
+
+                <div class="sorting">
+                    <label for="sort">
+                        <span class="fa-solid fa-arrow-down-wide-short"></span>
+                        Sort Lessons:
+                    </label>
+                    
+                    <!-- v-model i used to bind the value of the option selected for the sort property (two way binding) -->
+                    <select id="sort" v-model="sortBy">
+                        <option value="priceLow">Price: Low to High</option>
+                        <option value="priceHigh">Price: High to Low</option>
+                        <option value="name">Name: A to Z</option>
+                        <option value="rating">Rating: Highest First</option>
+                        <option value="availability">Available Seats: Most First</option>
+                    </select>
+                </div>
+        
             </div>
+
             <div class="lesson-grid">
-                <div class="lesson-card"
-                    v-for="product in sortedProducts"
-                    v-bind:key="product.id">
+                <div class="lesson-card" v-for="product in sortedProducts" v-bind:key="product.id">
+                <!-- v-for loops through an array of all sorted products, creating a lesson card for each with a unique id to identify them -->
                     <figure>
                         <img v-bind:src="product.image" v-bind:alt="product.title">
                     </figure>
                     
                     <h2 v-text="product.title"></h2>
                     <p v-html="product.description"></p>
+                   
                     <p><strong>Price:</strong> AED {{product.price}}</p>
                     <p><strong>Recommended Ages:</strong> {{product.ageGroup}}</p>
                     <p><strong>Duration:</strong> {{product.duration}}</p>
@@ -60,9 +74,18 @@
                     <p><strong>Location:</strong> {{product.location}}</p>
                     <p><strong>Available Seats:</strong> {{product.availableInventory}}</p>
 
+                    <!-- There are two for loops, first one is for the filled stars, the second is for the empty ones -->
+                    <div class="rating">
+                        <span v-for="n in product.rating"
+                            v-bind:key="n">★</span>
+                        <span v-for="n in 5 - product.rating"
+                            v-bind:key="'empty-' + n">☆</span>
+                    </div>
+                    <br>
                     
+                    <!-- On click the addItem fucntion is called, passing the 'product' (lesson) as an argument -->
                     <button v-on:click="addItem(product)"
-                            v-if="canAddToCart(product)">
+                        v-bind:disabled="!canAddToCart(product)">
                         Add to Cart
                     </button>
 
@@ -76,21 +99,20 @@
 
                     <span v-else>Buy Now!</span>
 
-                    <button disabled="disabled"
-                            v-if="!canAddToCart(product)">
-                        Add to Cart
-                    </button>   
-
                 </div>
             </div>
         </div>
-            
+         
+        <!-- if show product is false, the checkout container is shown -->
         <div v-else class="checkout-container">
             <div class="checkout-box" v-if="!reviewStep">
                 <h2>Checkout</h2>
                 <p>Enter your details below to continue.</p>
                 <p>
                     <strong>First Name:</strong>
+                    <!-- v-model is used here as it is two way data binding,
+                    vue automatically updates the data property when the input value changes.
+                    The .trim is used to remove any whitespace  -->
                     <input v-model.trim="order.firstName">
                 </p>
                 <p>
@@ -109,6 +131,8 @@
                     <strong>State:</strong>
                     <select v-model="order.state">
                         <option disabled value="">Select a State</option>
+                    <!-- loops through the state object for the dropdown menu, each state name corresponds
+                    to its specific value -->
                         <option v-for="(state, key) in states"
                                 v-bind:key="key"
                                 v-bind:value="state">
@@ -118,6 +142,7 @@
                 </p>
                 <p>
                     <strong>Zip / Postal Code:</strong>
+                    <!-- the .number modifier converts the input from string to number format -->
                     <input v-model.number="order.zip">
                 </p>
                 <p>
@@ -125,12 +150,15 @@
                         v-model="order.gift"
                         v-bind:true-value="order.sendGift"
                         v-bind:false-value="order.dontSendGift">
+                    <!-- depending on whether the box is checked or not,
+                     the v-bind updates the text according to gift property -->
                     <label for="gift">Ship as a Gift?</label>
                 </p>
 
                 <p><strong>Shipping Method:</strong></p>
 
                 <p>
+            <!-- The order.method stores the value of shipping method, since its radio button only one option can be selected at a time -->
                     <input type="radio" id="home"
                         value="Home" v-model="order.method">
                     <label for="home">Home</label>
@@ -159,6 +187,9 @@
                     <p><strong>Shipping Method:</strong> {{order.method}}</p>
                 </div>
                 <h3>Your Lessons</h3>
+
+                <!-- the v-for loops through all products to see if they are added to cart,
+                a product for which a cart count is greater than 0 is shown in the order summary -->
                 <div v-for="product in products" v-bind:key="product.id">
                     <p v-if="cartCount(product.id) > 0">
                         {{product.title}} x {{cartCount(product.id)}}
@@ -178,8 +209,9 @@
         </div>
 
         <script>
+            // Vue instance to control all the website and its functions
             let webstore = new Vue({
-                el: '#app',
+                el: '#app', //the vue instance is connected to the html element called 'app'
                 data: {
                     sitename: 'Off Syllabus',
                     products: lessons,
@@ -209,10 +241,12 @@
                     sortBy: "priceLow",
 
                 },
+                //the methods are the functions which are executed when the user interacts with the website
                 methods: {
                     addItem: function(product) {
                     if (product.availableInventory > 0) {
                         this.cart.push(product.id);
+                        //the this refers to the vue instance and allows us to control its properties and methods
                         product.availableInventory--;
                         }
                     },
@@ -222,9 +256,10 @@
                     },
 
                     showCheckout: function() {
-                        this.showProduct = !this.showProduct;
+                        this.showProduct = !this.showProduct; //the lessons page is hidden to show checkout form (reverses the boolean state)
                         this.reviewStep = false;
                     },
+
                     goToReview: function() {
                     if (this.cart.length === 0) {
                         alert("Please add a lesson to your cart first!");
@@ -249,7 +284,7 @@
                         if (this.cart[i] === id) {
                             count++;
                         }
-                    }
+                    } //this function counts how many times a product id appears in the cart to calculate quantity of each lesson in order
                     return count;
                 },
                 submitForm: function() {
@@ -258,10 +293,12 @@
                     this.reviewStep = false;
                 }
                 },
+                //computed properties calculates data based on existing vue properties (dependancies)
                 computed: {
                     cartItemCount: function() {
                         return this.cart.length || "";
                     },
+                    //the nested loop is going over the product ids in the cart as well as the lessons array
                     cartTotal: function() {
                         let total = 0;
                         for (let i = 0; i < this.cart.length; i++) {
@@ -275,7 +312,7 @@
                     },
                     sortedProducts: function() {
                         let productsArray = this.products.slice(0);
-                        let sorting = this.sortBy;
+                        let sorting = this.sortBy; //the selected sorting option through v-model
 
                         function compare(a, b) {
                             if (sorting === "priceLow") {
