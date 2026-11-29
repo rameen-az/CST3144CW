@@ -120,6 +120,9 @@
                         <p>Subtotal: AED {{product.price * cartCount(product.id)}}</p>
 
                         <button v-on:click="removeItem(product)">Remove</button>
+                        <button v-on:click="deleteItem(product)" title="Delete">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
                     </div>
                     </div>
                 </div>
@@ -142,15 +145,18 @@
                     vue automatically updates the data property when the input value changes.
                     The .trim is used to remove any whitespace  -->
                     <input v-model.trim="order.firstName">
+                    <p v-if="order.firstName && !validName()"> please enter a valid name using letters only.</p>
                 </p>
                 <p>
                     <strong>Last Name:</strong>
                     <input v-model.trim="order.lastName">
+                    <p v-if="order.lastName && !validName()"> please enter a valid name using letters only.</p>
                 </p>
 
                 <p>
                     <strong>Phone</strong>
                     <input v-model.trim="order.phone">
+                    <p v-if="order.phone && !validPhone()"> please enter a valid phone number</p>
                 </p>
                 <p>
                     <strong>Address:</strong>
@@ -201,8 +207,10 @@
                     <label for="business">Business</label>
                 </p>
 
-                <button v-on:click="goToReview">Next</button>
                 <button v-on:click="returnToLessons">Continue Shopping</button>
+                <button v-on:click="editCart">Edit Cart</button>
+                <button v-on:click="goToReview" v-bind:disabled="!validName() || !validPhone()">Next</button>
+                
             </div>
             
             <div class="checkout-box" v-else>
@@ -234,9 +242,8 @@
                 <button v-on:click="reviewStep = false">
                     Back to Edit
                 </button>
-                <button v-on:click="submitForm">
-                    Place Order
-                </button>
+                <!-- the button is audo disabled if it fails validation -->
+                <button v-on:click="submitForm">Place Order</button>
             </div>
         </div>
         </main>
@@ -283,7 +290,7 @@
                         let nameRegex= /^[A-Za-z]+$/;
                         //name must contain letters only
                         //regex expression source guide from : https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions
-                        return nameRegex.test((this.order.firstName)&& (this.order.lastName));
+                        return nameRegex.test(this.order.firstName)&& nameRegex.test(this.order.lastName);
                     },
 
                     validPhone: function(){
@@ -308,6 +315,16 @@
                         product.availableInventory++; //updates inventory in the lessons page
                     },
 
+                    deleteItem: function(product) {
+                        let count = this.cartCount(product.id); //count of that id in the cart
+                        product.availableInventory += count; //restores it in the inventory
+
+                        this.cart = this.cart.filter(function(id) {
+                            return id !== product.id; //updates the cart to reflect that by changing array
+                        });
+
+                    },
+
                     canAddToCart: function(product) {
                         return product.availableInventory > 0;
                     },
@@ -317,15 +334,26 @@
                         this.showCart = !this.showCart;
                     },
 
+                    editCart: function() {
+                        this.showProduct = false;
+                        this.showCart = true;
+                        this.reviewStep = false;
+                    },
+
                     goToCheckout: function(){
                         this.showCart= false;
                         this.reviewStep= false;
+                        // this.showCart= !this.showCart;
+                        // this.reviewStep= !this.reviewStep;
                     },
 
                     returnToLessons: function(){
                         this.showProduct= true;
                         this.showCart= false;
                         this.reviewStep= false;
+                        // this.showProduct= !this.showProduct;
+                        // this.showCart= !this.showCart;
+                        // this.reviewStep= !this.reviewStep;
                     },
 
                     goToReview: function() {
