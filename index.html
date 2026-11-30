@@ -14,8 +14,8 @@
     <!-- the container which vue instance will contol and update the content-->
     <div id="app">
         <header>
-            <button class="menu-button">
-                <span class="fa-solid fa-bars"></span>
+            <button class="menu-button" v-on:click="returnToLessons">
+                <span class="fa-solid fa-house"></span>
             </button>
             <!-- it displays the sitename using text binding for vue instance site name -->
             <h1 v-text="sitename"></h1>
@@ -130,7 +130,7 @@
                 <h3>Total: AED {{cartTotal}}</h3>
 
                 <button v-on:click="returnToLessons"> Back </button>
-                <button v-on:click="goToCheckout"> Checkout </button>
+                <button v-on:click="goToCheckout" v-bind:disabled="cart.length === 0"> Checkout </button>
             </div>
         </div>
          
@@ -394,6 +394,7 @@
                 },
                 submitForm: function() {
                     alert("Order Submitted!!");
+                    this.cart=[]
                     this.showProduct = true;
                     this.reviewStep = false;
                 }

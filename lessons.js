@@ -12,7 +12,7 @@ let lessons = [
         instructor: "Sarah Ahmed",
         schedule: "Monday, 4:00 PM - 5:00 PM",
         location: "Music Room",
-        image: "images/academia.jpg"
+        image: "images/music.jpg"
     },
     {
         id: 1002,
@@ -26,7 +26,7 @@ let lessons = [
         instructor: "Daniel Thomas",
         schedule: "Tuesday, 3:30 PM - 4:15 PM",
         location: "Swimming Pool",
-        image: "images/academia.jpg"
+        image: "images/swimming.jpg"
     },
     {
         id: 1003,
@@ -40,7 +40,7 @@ let lessons = [
         instructor: "Maya Wilson",
         schedule: "Wednesday, 4:00 PM - 5:30 PM",
         location: "Drama Studio",
-        image: "images/academia.jpg"
+        image: "images/acting.jpg"
     },
     {
         id: 1004,
@@ -54,7 +54,7 @@ let lessons = [
         instructor: "Olivia Martin",
         schedule: "Thursday, 3:00 PM - 4:00 PM",
         location: "Art Room",
-        image: "images/academia.jpg"
+        image: "images/pottery.jpg"
     },
     {
         id: 1005,
@@ -68,7 +68,7 @@ let lessons = [
         instructor: "Aisha Khan",
         schedule: "Monday, 5:00 PM - 6:00 PM",
         location: "Craft Room",
-        image: "images/academia.jpg"
+        image: "images/crochet.jpg"
     },
     {
         id: 1006,
@@ -82,7 +82,7 @@ let lessons = [
         instructor: "Adam Roberts",
         schedule: "Saturday, 10:00 AM - 12:00 PM",
         location: "Technology Lab",
-        image: "images/academia.jpg"
+        image: "images/robotics.jpg"
     },
     {
         id: 1007,
@@ -96,7 +96,7 @@ let lessons = [
         instructor: "Sophia James",
         schedule: "Tuesday, 4:30 PM - 5:30 PM",
         location: "Dance Studio",
-        image: "images/academia.jpg"
+        image: "images/dancing.jpg"
     },
     {
         id: 1008,
@@ -110,7 +110,7 @@ let lessons = [
         instructor: "Noah Williams",
         schedule: "Friday, 3:30 PM - 5:00 PM",
         location: "Training Kitchen",
-        image: "images/academia.jpg"
+        image: "images/cooking.jpg"
     },
     {
         id: 1009,
@@ -124,7 +124,7 @@ let lessons = [
         instructor: "Liam Anderson",
         schedule: "Thursday, 4:30 PM - 5:30 PM",
         location: "Photography Studio",
-        image: "images/academia.jpg"
+        image: "images/photography.jpg"
     },
     {
         id: 1010,
@@ -138,6 +138,6 @@ let lessons = [
         instructor: "Emma Clark",
         schedule: "Saturday, 1:00 PM - 2:30 PM",
         location: "Sculpture Workshop",
-        image: "images/academia.jpg"
+        image: "images/sculpting.jpg"
     }
 ];
