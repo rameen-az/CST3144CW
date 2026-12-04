@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Off Syllabus</title>
     <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
-    <script src="lessons.js"></script>
+    <!-- <script src="lessons.js"></script> -->
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
 </head>
@@ -403,10 +403,72 @@
                     return count;
                 },
                 submitForm: function() {
-                    alert("Order Submitted!!");
-                    this.cart=[]
-                    this.showProduct = true;
-                    this.reviewStep = false;
+                    //an object that stores the order information
+                    var orderData= {
+                        customer: {
+                            firstName: this.order.firstName,
+                            lastName: this.order.lastName,
+                            phone: this.order.phone,
+                            address: this.order.address,
+                            city: this.order.city,
+                            gift: this.order.gift,
+                            method: this.order.method
+                        },
+                        //an array that has information on the lessons ordered
+                        lessons: [],
+                        total: this.cartTotal
+                    };
+
+                //looping through all lessons
+                for (var i=0; i< this.products.length; i++) {
+                    var product= this.products[i];
+                    //the quantity of each lesson in the cart
+                    var quantity= this.cartCount(product.id);
+                    //only adding the lessons in the cart
+                    if (quantity> 0) {
+                        var lesson= {
+                            lessonID: product.id,
+                            title: product.title,
+                            price:product.price,
+                            quantity: quantity,
+                            subtotal: product.price* quantity
+
+                        };
+                        //adding the lessons in cart to the order 
+                        orderData.lessons.push(lesson);
+                    }
+                }
+                //send the order information to the backend
+                fetch('http://localhost:5500/orders', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(orderData)
+                }).then((response)=> {
+                    if (response.status ===201) {
+                        return response.json();
+
+                    } else {
+                        alert('Error submitting the order, please try again.');
+                        return;
+                    }
+                }).then((data) => {
+                    if (data) {
+                        console.log('Order Saved', data);
+                        alert ('Order submitted!');
+                        //clear cart
+                        this.cart=[];
+                        //return to lessons page
+                        this.showProduct= true;
+                        this.showCart=false,
+                        this.reviewStep= false;
+
+                    }
+                }).catch((error) => {
+                    console.log('Error submitting order:', error);
+                    alert('There was an error submitting your order.');
+                });
                 }
                 },
                 //computed properties calculates data based on existing vue properties (dependancies)
