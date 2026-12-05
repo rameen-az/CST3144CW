@@ -35,7 +35,8 @@
 
                 <div class="search_bar">
                     <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" placeholder="Search for available lessons..">
+                    <input type="text" placeholder="Search for available lessons.." 
+                    v-model="searchText" v-on:input="searchLessons">
                 </div>
 
                 <div class="sorting">
@@ -257,6 +258,8 @@
                     sitename: 'Off Syllabus',
                     products: [],
                     cart: [],
+                    searchText: "",
+                    searchResults: [],
                     showProduct: true,
                     showCart: false,
                     reviewStep: false,
@@ -481,7 +484,28 @@
                     } catch (error) {
                         console.error('Error saving order:', error);
                         alert("Error placing order. Please try again.");
-                    }}
+                    }
+                },
+                searchLessons: function(){
+                    //if the search bar is empty,clear the seaech results
+                    if (this.searchText.trim() === "") {
+                        this.searchResults = [];
+                        return;
+                    }
+
+                    //send the query to the backend
+                    fetch('http://localhost:5500/lessons/search/' + encodeURIComponent(this.searchText))
+                        .then(function(response){
+                            return response.json();
+                        }).then((json) => {
+                            //store the matching lessons returned by the backend
+                            console.log('Search results:', json);
+                            this.searchResults = json;
+                        })
+                        .catch(error => {
+                            console.error('Error searching lessons:', error);
+                        });
+                    }
                 },
                 //computed properties calculates data based on existing vue properties (dependancies)
                 computed: {
@@ -501,7 +525,12 @@
                         return total;
                     },
                     sortedProducts: function() {
-                        let productsArray = this.products.slice(0);
+                        let productsArray;
+                        if (this.searchText.trim()!==""){
+                            productsArray= this.searchResults.slice(0);
+                        } else {
+                            productsArray= this.products.slice(0);
+                        }
                         let sorting = this.sortBy; //the selected sorting option through v-model
 
                         function compare(a, b) {
