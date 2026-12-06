@@ -232,3 +232,24 @@ button:disabled:hover {
     cursor: pointer;
 }
 
+/* teacher filter dropdown */
+.teacher_filter {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #d5bd85;
+}
+
+.teacher_filter label {
+    font-weight: bold;
+}
+
+.teacher_filter select {
+    padding: 10px;
+    background-color: #2c352c;
+    color: #eee5d2;
+    border: 1px solid #a68a53;
+    font-family: Georgia, serif;
+    cursor: pointer;
+}
+

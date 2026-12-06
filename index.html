@@ -54,6 +54,18 @@
                         <option value="availability">Available Seats: Most First</option>
                     </select>
                 </div>
+
+                <div class=" teacher_filter">
+                    <label for="teacher"> Find lessons by teacher:</label>
+                    <select id="teacher" v-model="selectedTeacher" v-on:change="getTeacherLessons">
+                        <option value="">All Teachers</option>
+                        <option v-for="teacher in teachers" v-bind:key="teacher.teacherID" 
+                        v-bind:value="teacher.teacherID">
+                            {{teacher.firstName}} {{teacher.lastName}}
+                        </option>
+
+                    </select>
+                </div>
         
             </div>
 
@@ -260,6 +272,9 @@
                     cart: [],
                     searchText: "",
                     searchResults: [],
+                    teachers:[],
+                    selectedTeacher: "",
+                    teacherLessons:[],
                     showProduct: true,
                     showCart: false,
                     reviewStep: false,
@@ -296,6 +311,15 @@
                     }).catch(function(error){
                         console.log('Error retrieving lessons', error);
                     });
+
+                    fetch('http://localhost:5500/teachers').then(function(response){
+                        return response.json();
+                    }).then(function(json) {
+                        webstore.teachers=json;
+                        console.log('Teachers',json);
+                    }).catch(function(error){
+                        console.log('Error retrieving teachers', error);
+                    })
                 },
                 //the methods are the functions which are executed when the user interacts with the website
                 methods: {
@@ -315,25 +339,50 @@
                     addItem: function(product) {
                     if (product.availableInventory > 0) {
                         this.cart.push(product.id);
-                        //the this refers to the vue instance and allows us to control its properties and methods
-                        product.availableInventory--;
+                            
+                        for (let i = 0; i < this.products.length; i++) {
+                            if (this.products[i].id === product.id) {
+                                this.products[i].availableInventory--;
+                                product.availableInventory = this.products[i].availableInventory;
+                                break;
+                            }
                         }
+                    }
                     },
-
                     removeItem: function(product) { 
                         let i= this.cart.indexOf(product.id);
                         //this searches the cart array, finds the position of the lesson id and returns its position
 
                         this.cart.splice(i, 1); //removes one occurance from the cart
-                        product.availableInventory++; //updates inventory in the lessons page
+                       //restore the inventory in the main products array
+                        for (let j = 0; j < this.products.length; j++) {
+                            if (this.products[j].id === product.id) {
+                                this.products[j].availableInventory++;
+
+                                //update the displayed lesson inventory as well
+                                product.availableInventory = this.products[j].availableInventory;
+                                break;
+                            }
+                        }
                     },
 
                     deleteItem: function(product) {
                         let count = this.cartCount(product.id); //count of that id in the cart
-                        product.availableInventory += count; //restores it in the inventory
+                        
+                        //restore the inventory in the main products array
+                        for (let i = 0; i < this.products.length; i++) {
+                            if (this.products[i].id === product.id) {
+                                this.products[i].availableInventory += count;
 
+                                //update the displayed lesson inventory as well
+                                product.availableInventory = this.products[i].availableInventory;
+                                break;
+                            }
+                        }
+
+                        //remove all occurrences of the lesson from the cart
                         this.cart = this.cart.filter(function(id) {
-                            return id !== product.id; //updates the cart to reflect that by changing array
+                            return id !== product.id;
                         });
 
                     },
@@ -486,6 +535,24 @@
                         alert("Error placing order. Please try again.");
                     }
                 },
+                getTeacherLessons: function(){
+                    if (this.selectedTeacher === "") {
+                        this.teacherLessons = [];
+                        return;
+                    }
+
+                    fetch('http://localhost:5500/teachers/' + this.selectedTeacher + '/lessons')
+                        .then(function(response){
+                            return response.json();
+                        })
+                        .then((json) => {
+                            this.teacherLessons = json;
+                        })
+                        .catch(error => {
+                            console.error('Error retrieving teacher lessons:', error);
+                        });
+
+                },
                 searchLessons: function(){
                     //if the search bar is empty,clear the seaech results
                     if (this.searchText.trim() === "") {
@@ -526,7 +593,11 @@
                     },
                     sortedProducts: function() {
                         let productsArray;
-                        if (this.searchText.trim()!==""){
+
+                        if(this.selectedTeacher !== ""){
+                            productsArray= this.teacherLessons.slice(0);
+                        }
+                        else if (this.searchText.trim()!==""){
                             productsArray= this.searchResults.slice(0);
                         } else {
                             productsArray= this.products.slice(0);
