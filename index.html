@@ -52,6 +52,7 @@
                         <option value="name">Name: A to Z</option>
                         <option value="rating">Rating: Highest First</option>
                         <option value="availability">Available Seats: Most First</option>
+                        <option value="location">Location: A to Z</option>
                     </select>
                 </div>
 
@@ -73,7 +74,7 @@
                 <div class="lesson-card" v-for="product in sortedProducts" v-bind:key="product.id">
                 <!-- v-for loops through an array of all sorted products, creating a lesson card for each with a unique id to identify them -->
                     <figure>
-                        <img v-bind:src="product.image" v-bind:alt="product.title">
+                        <img v-bind:src="siteURL + '/' + product.image" v-bind:alt="product.title">
                     </figure>
                     
                     <h2 v-text="product.title"></h2>
@@ -124,7 +125,7 @@
                 <div v-for="product in products" v-bind:key="product.id">
                     <div v-if="cartCount(product.id) > 0" class="cart_item">
 
-                        <img class="cart_item_image" v-bind:src="product.image"
+                        <img class="cart_item_image" v-bind:src="siteURL + '/' + product.image"
                             v-bind:alt="product.title">
                     <div class=cart_item_details>
                         <h3>{{product.title}}</h3>
@@ -278,6 +279,7 @@
                     showProduct: true,
                     showCart: false,
                     reviewStep: false,
+                    siteURL: "https://cst3144cw-backend-w1jl.onrender.com",
                     states: {
                         "AbuDhabi": "Abu Dhabi",
                         "Dubai": "Dubai",
@@ -303,7 +305,7 @@
 
                 },
                 created: function(){
-                    fetch('https://cst3144cw-backend-w1jl.onrender.com/lessons').then(function(response){
+                    fetch(this.siteURL + '/lessons').then(function(response){
                         return response.json();
                     }).then(function(json) {
                         webstore.products=json;
@@ -312,7 +314,7 @@
                         console.log('Error retrieving lessons', error);
                     });
 
-                    fetch('https://cst3144cw-backend-w1jl.onrender.com/teachers').then(function(response){
+                    fetch(this.siteURL + '/teachers').then(function(response){
                         return response.json();
                     }).then(function(json) {
                         webstore.teachers=json;
@@ -405,17 +407,13 @@
                     goToCheckout: function(){
                         this.showCart= false;
                         this.reviewStep= false;
-                        // this.showCart= !this.showCart;
-                        // this.reviewStep= !this.reviewStep;
                     },
 
                     returnToLessons: function(){
                         this.showProduct= true;
                         this.showCart= false;
                         this.reviewStep= false;
-                        // this.showProduct= !this.showProduct;
-                        // this.showCart= !this.showCart;
-                        // this.reviewStep= !this.reviewStep;
+                        
                     },
 
                     goToReview: function() {
@@ -490,7 +488,7 @@
                         }
                     }
                     try {
-                        var response= await fetch('https://cst3144cw-backend-w1jl.onrender.com/orders', {
+                        var response= await fetch(this.siteURL + '/orders', {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json'
@@ -507,7 +505,7 @@
                                 //only update lessons that were ordered
                                 if (quantity>0) {
                                     var updateResponse= await
-                                    fetch('https://cst3144cw-backend-w1jl.onrender.com/lessons/' + product.id, {
+                                    fetch(this.siteURL + '/lessons/' + product.id, {
                                         method: 'PUT',
                                         headers: {
                                             'Content-Type': 'application/json'
@@ -541,7 +539,7 @@
                         return;
                     }
 
-                    fetch('https://cst3144cw-backend-w1jl.onrender.com/teachers/' + this.selectedTeacher + '/lessons')
+                    fetch(this.siteURL + '/teachers/' + this.selectedTeacher + '/lessons')
                         .then(function(response){
                             return response.json();
                         })
@@ -561,7 +559,7 @@
                     }
 
                     //send the query to the backend
-                    fetch('https://cst3144cw-backend-w1jl.onrender.com/lessons/search/' + encodeURIComponent(this.searchText))
+                    fetch(this.siteURL + '/lessons/search/' + encodeURIComponent(this.searchText))
                         .then(function(response){
                             return response.json();
                         }).then((json) => {
@@ -614,7 +612,13 @@
                             }
 
                             if (sorting === "name") {
-                                return a.title.localeCompare(b.title);
+                                if (a.title > b.title) {
+                                    return 1;
+                                } else if (a.title < b.title) {
+                                    return -1;
+                                } else {
+                                    return 0;
+                                }
                             }
 
                             if (sorting === "rating") {
@@ -625,9 +629,17 @@
                                 return b.availableInventory - a.availableInventory;
                             }
 
+                            if (sorting=== "location") {
+                                if (a.location > b.location) {
+                                    return 1;
+                                } else if (a.location < b.location) {
+                                    return -1;
+                                } else {
+                                    return 0;
+                                }   
+                            }
                             return 0;
                         }
-
                         return productsArray.sort(compare);
                     }
 
