@@ -303,7 +303,7 @@
 
                 },
                 created: function(){
-                    fetch('http://localhost:5500/lessons').then(function(response){
+                    fetch('https://cst3144cw-backend-w1jl.onrender.com/lessons').then(function(response){
                         return response.json();
                     }).then(function(json) {
                         webstore.products=json;
@@ -312,7 +312,7 @@
                         console.log('Error retrieving lessons', error);
                     });
 
-                    fetch('http://localhost:5500/teachers').then(function(response){
+                    fetch('https://cst3144cw-backend-w1jl.onrender.com/teachers').then(function(response){
                         return response.json();
                     }).then(function(json) {
                         webstore.teachers=json;
@@ -490,7 +490,7 @@
                         }
                     }
                     try {
-                        var response= await fetch('http://localhost:5500/orders', {
+                        var response= await fetch('https://cst3144cw-backend-w1jl.onrender.com/orders', {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json'
@@ -507,7 +507,7 @@
                                 //only update lessons that were ordered
                                 if (quantity>0) {
                                     var updateResponse= await
-                                    fetch('http://localhost:5500/lessons/' + product.id, {
+                                    fetch('https://cst3144cw-backend-w1jl.onrender.com/lessons/' + product.id, {
                                         method: 'PUT',
                                         headers: {
                                             'Content-Type': 'application/json'
@@ -541,7 +541,7 @@
                         return;
                     }
 
-                    fetch('http://localhost:5500/teachers/' + this.selectedTeacher + '/lessons')
+                    fetch('https://cst3144cw-backend-w1jl.onrender.com/teachers/' + this.selectedTeacher + '/lessons')
                         .then(function(response){
                             return response.json();
                         })
@@ -561,7 +561,7 @@
                     }
 
                     //send the query to the backend
-                    fetch('http://localhost:5500/lessons/search/' + encodeURIComponent(this.searchText))
+                    fetch('https://cst3144cw-backend-w1jl.onrender.com/lessons/search/' + encodeURIComponent(this.searchText))
                         .then(function(response){
                             return response.json();
                         }).then((json) => {
