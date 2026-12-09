@@ -90,10 +90,8 @@
 
                     <!-- There are two for loops, first one is for the filled stars, the second is for the empty ones -->
                     <div class="rating">
-                        <span v-for="n in product.rating"
-                            v-bind:key="n">★</span>
-                        <span v-for="n in 5 - product.rating"
-                            v-bind:key="'empty-' + n">☆</span>
+                        <span v-for="n in product.rating">★</span>
+                        <span v-for="n in 5 - product.rating">☆</span>
                     </div>
                     <br>
                     
@@ -122,9 +120,8 @@
             <div class="checkout-box">
                 <h2> Your Shopping Cart</h2>
                 <p v-if="cart.length===0"> Your Cart is empty, Add some lessons to continue!</p>
-                <div v-for="product in products" v-bind:key="product.id">
+                <div v-for="product in products">
                     <div v-if="cartCount(product.id) > 0" class="cart_item">
-
                         <img class="cart_item_image" v-bind:src="siteURL + '/' + product.image"
                             v-bind:alt="product.title">
                     <div class=cart_item_details>
@@ -186,11 +183,7 @@
                         <option disabled value="">Select a State</option>
                     <!-- loops through the state object for the dropdown menu, each state name corresponds
                     to its specific value -->
-                        <option v-for="(state, key) in states"
-                                v-bind:key="key"
-                                v-bind:value="state">
-                            {{state}}
-                        </option>
+                        <option v-for="(state, key) in states"> {{state}} </option>
                     </select>
                 </p>
                 <p>
@@ -246,7 +239,7 @@
 
                 <!-- the v-for loops through all products to see if they are added to cart,
                 a product for which a cart count is greater than 0 is shown in the order summary -->
-                <div v-for="product in products" v-bind:key="product.id">
+                <div v-for="product in products">
                     <p v-if="cartCount(product.id) > 0">
                         {{product.title}} x {{cartCount(product.id)}}
                         - AED {{product.price * cartCount(product.id)}}
@@ -304,25 +297,25 @@
                     sortBy: "priceLow",
 
                 },
-                created: function(){
-                    fetch(this.siteURL + '/lessons').then(function(response){
-                        return response.json();
-                    }).then(function(json) {
-                        webstore.products=json;
-                        console.log(json);
-                    }).catch(function(error){
-                        console.log('Error retrieving lessons', error);
-                    });
+                created: async function(){
+                    try{
+                        const lessonsResponse= await fetch(this.siteURL + '/lessons');
+                        const lessonsData= await lessonsResponse.json();
+                        webstore.products= lessonsData;
+                        console.log('Lessons:', lessonsData);
 
-                    fetch(this.siteURL + '/teachers').then(function(response){
-                        return response.json();
-                    }).then(function(json) {
-                        webstore.teachers=json;
-                        console.log('Teachers',json);
-                    }).catch(function(error){
-                        console.log('Error retrieving teachers', error);
-                    })
+                        //retrive teachers from backend
+                        const teachersResponse= await fetch(this.siteURL + '/teachers');
+                        const teachersData= await teachersResponse.json();
+                        webstore.teachers= teachersData;
+                        console.log('Teachers:', teachersData);
+
+                    } catch (error){
+                        console.error('Error retrieving lessons or teachers:', error);
+                    }
+
                 },
+            
                 //the methods are the functions which are executed when the user interacts with the website
                 methods: {
                     validName: function() {
@@ -352,10 +345,10 @@
                     }
                     },
                     removeItem: function(product) { 
-                        let i= this.cart.indexOf(product.id);
+                        let index= this.cart.indexOf(product.id);
                         //this searches the cart array, finds the position of the lesson id and returns its position
 
-                        this.cart.splice(i, 1); //removes one occurance from the cart
+                        this.cart.splice(index, 1); //removes one occurance from the cart
                        //restore the inventory in the main products array
                         for (let j = 0; j < this.products.length; j++) {
                             if (this.products[j].id === product.id) {
@@ -533,44 +526,34 @@
                         alert("Error placing order. Please try again.");
                     }
                 },
-                getTeacherLessons: function(){
+                getTeacherLessons: async function(){
                     if (this.selectedTeacher === "") {
                         this.teacherLessons = [];
                         return;
                     }
-
-                    fetch(this.siteURL + '/teachers/' + this.selectedTeacher + '/lessons')
-                        .then(function(response){
-                            return response.json();
-                        })
-                        .then((json) => {
-                            this.teacherLessons = json;
-                        })
-                        .catch(error => {
-                            console.error('Error retrieving teacher lessons:', error);
-                        });
+                    try {
+                        const response = await fetch(this.siteURL + '/teachers/' + this.selectedTeacher + '/lessons');
+                        const teachersResponse= await response.json();
+                        this.teacherLessons = teachersResponse;
+                    } catch (error) {
+                        console.error('Error retrieving teacher lessons:', error);
+                    }
 
                 },
-                searchLessons: function(){
+                searchLessons: async function(){
                     //if the search bar is empty,clear the seaech results
                     if (this.searchText.trim() === "") {
                         this.searchResults = [];
                         return;
                     }
-
-                    //send the query to the backend
-                    fetch(this.siteURL + '/lessons/search/' + encodeURIComponent(this.searchText))
-                        .then(function(response){
-                            return response.json();
-                        }).then((json) => {
-                            //store the matching lessons returned by the backend
-                            console.log('Search results:', json);
-                            this.searchResults = json;
-                        })
-                        .catch(error => {
-                            console.error('Error searching lessons:', error);
-                        });
+                    try{
+                        const response= await fetch(this.siteURL + '/lessons/search/' + encodeURIComponent(this.searchText));
+                        const searchData= await response.json();
+                        this.searchResults= searchData;
+                    } catch (error) {
+                        console.error('Error searching lessons:', error);   
                     }
+                }
                 },
                 //computed properties calculates data based on existing vue properties (dependancies)
                 computed: {
@@ -641,9 +624,7 @@
                             return 0;
                         }
                         return productsArray.sort(compare);
-                    }
-
-                    
+                    }                    
                 }
             });
         </script>

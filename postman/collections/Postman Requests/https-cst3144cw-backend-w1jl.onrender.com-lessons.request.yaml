@@ -1,0 +1,10 @@
+$kind: http-request
+name: https://cst3144cw-backend-w1jl.onrender.com/lessons
+description: ""
+url: https://cst3144cw-backend-w1jl.onrender.com/lessons
+method: GET
+body:
+  type: json
+  content: "{\r\n    \r\n}"
+examples: .resources/https-cst3144cw-backend-w1jl.onrender.com-lessons.resources/examples
+order: 1000
